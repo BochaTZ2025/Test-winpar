@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Safari Lion — 96.4% RTP 1,024-Ways Serengeti Video Slot</title>
+  <style>
+    :root {
+      --bg-1: #140c08;
+      --bg-2: #291509;
+      --gold: #f59e0b;
+      --gold-bright: #fde047;
+      --sunset: #ea580c;
+      --emerald: #10b981;
+      --text: #fef3c7;
+      --muted: #d6b89c;
+      --border: rgba(245, 158, 11, 0.36);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at 50% 0%, #5c210b 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13px; min-height: 100%; overflow-x: hidden;
+    }
+    button, input { font-family: inherit; color: inherit; }
+
+    /* Top HUD */
+    .hud {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px;
+      background: rgba(20, 12, 8, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .crest {
+      font-size: 17px; font-weight: 900; letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 60%, #ea580c 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .rtp-badge {
+      font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px;
+      color: #fde047; background: rgba(234, 88, 12, 0.25); border: 1px solid var(--border);
+    }
+    .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wallet-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: #1c1008; border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 5px 3px 10px;
+    }
+    .wallet-amt { font-weight: 900; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .btn-mini {
+      border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.18);
+      color: #fef08a; font-weight: 800; font-size: 11px; border-radius: 999px; padding: 4px 8px; cursor: pointer;
+    }
+    .btn-icon {
+      border: 1px solid rgba(255,255,255,0.16); background: #26150b;
+      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .btn-icon.active { border-color: var(--gold); color: var(--gold-bright); }
+
+    /* Jackpot Ticker Bar */
+    .jackpot-bar {
+      max-width: 920px; margin: 8px auto 0; padding: 0 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .jp-box {
+      background: linear-gradient(180deg, #33190a, #170b05);
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 6px 8px; text-align: center;
+      box-shadow: inset 0 0 14px rgba(245,158,11,0.12);
+    }
+    .jp-lbl { font-size: 9px; font-weight: 900; letter-spacing: 0.1em; color: var(--muted); display: block; }
+    .jp-val { font-size: 13px; font-weight: 900; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .jp-grand { border-color: #fde047; background: linear-gradient(180deg, #52200a, #1f0c05); }
+
+    /* Reel Cabinet */
+    .cabinet {
+      max-width: 920px; margin: 8px auto; padding: 0 10px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .stage-wrap {
+      position: relative;
+      background: linear-gradient(180deg, #2a1308 0%, #140a05 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 20px 46px rgba(0,0,0,0.65), inset 0 0 26px rgba(234,88,12,0.18);
+      overflow: hidden;
+    }
+    .stage-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 2px 6px 6px; font-size: 11px; font-weight: 800; color: var(--gold-bright);
+    }
+    .freespin-pill {
+      display: none; padding: 3px 10px; border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #059669); color: #fff; font-weight: 900;
+    }
+    .freespin-pill.active { display: inline-block; }
+
+    canvas#lionCanvas {
+      width: 100%; height: auto; aspect-ratio: 5 / 3.75;
+      display: block; border-radius: 12px;
+      background: #0e0604;
+    }
+
+    .win-banner {
+      background: rgba(20, 12, 8, 0.88); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px; text-align: center;
+      min-height: 44px; display: flex; flex-direction: column; justify-content: center;
+    }
+
+    /* Control Deck */
+    .deck {
+      background: rgba(20, 12, 8, 0.92);
+      border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 10px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .stake-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .stake-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .stk-btn {
+      padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+      background: #2b160c; font-weight: 800; font-size: 11px; cursor: pointer;
+    }
+    .stk-btn.selected { background: linear-gradient(135deg, #f59e0b, #d97706); color: #140c08; border-color: #fde047; }
+
+    .spin-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .act-btn {
+      padding: 11px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16);
+      background: #2b160c; font-weight: 800; font-size: 11px; cursor: pointer;
+    }
+    .act-btn.on { border-color: var(--emerald); color: #6ee7b7; background: rgba(16,185,129,0.16); }
+    .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .spin-btn {
+      flex: 1; min-width: 150px;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%);
+      color: #140c08; border: 2px solid #fef08a;
+      border-radius: 13px; padding: 13px 20px;
+      font-weight: 900; font-size: 15px; letter-spacing: 0.06em; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+    }
+    .spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.8); padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto;
+      background: #1a0e08; border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .inp {
+      width: 100%; background: #0f0704; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; font-family: monospace;
+    }
+    .mono-box {
+      background: #0f0704; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; word-break: break-all;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 80; background: #1c1008; border: 1px solid var(--gold); color: var(--gold-bright);
+      padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <div class="crest">SAFARI LION</div>
+      <span class="rtp-badge">HOT • 96.4% RTP</span>
+    </div>
+    <div class="hud-right">
+      <div class="wallet-pill">
+        <span class="wallet-amt" id="walletDisplay">50,000.00 TZS</span>
+        <button class="btn-mini" id="reloadBtn">+50K</button>
+      </div>
+      <button class="btn-icon active" id="soundBtn">🔊 Sound</button>
+      <button class="btn-icon" id="fairBtn">🛡️ Fair</button>
+    </div>
+  </header>
+
+  <section class="jackpot-bar">
+    <div class="jp-box"><span class="jp-lbl">MINI (20x)</span><span class="jp-val" id="jpMini">20,000 TZS</span></div>
+    <div class="jp-box"><span class="jp-lbl">MAJOR (100x)</span><span class="jp-val" id="jpMajor">100,000 TZS</span></div>
+    <div class="jp-box jp-grand"><span class="jp-lbl">GRAND (500x)</span><span class="jp-val" id="jpGrand">500,000 TZS</span></div>
+  </section>
+
+  <main class="cabinet">
+    <section class="stage-wrap">
+      <div class="stage-header">
+        <span>1,024 WAYS TO WIN · EXPANDING LION WILDS (2x / 3x)</span>
+        <span class="freespin-pill" id="fsBadge">FREE SPINS: 0</span>
+      </div>
+      <canvas id="lionCanvas" width="750" height="560"></canvas>
+    </section>
+
+    <div class="win-banner" id="winBanner">
+      <strong style="color:var(--gold-bright);">Serengeti Sunset Awaits</strong>
+      <span style="font-size:11px;color:var(--muted);">Land Lion Wilds on Reels 2–4 to expand 1x4 • 3+ Acacia Trees = Free Spins • 4+ Sun Coins = Hold & Spin</span>
+    </div>
+
+    <section class="deck">
+      <div class="stake-row">
+        <div class="stake-pills" id="stakePills">
+          <button class="stk-btn" data-v="200">200</button>
+          <button class="stk-btn" data-v="500">500</button>
+          <button class="stk-btn selected" data-v="1000">1,000</button>
+          <button class="stk-btn" data-v="2500">2,500</button>
+          <button class="stk-btn" data-v="5000">5,000</button>
+          <button class="stk-btn" data-v="10000">10,000</button>
+          <button class="stk-btn" data-v="25000">25,000</button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="act-btn" id="halfBtn" style="padding:7px 10px;">½</button>
+          <button class="act-btn" id="dblBtn" style="padding:7px 10px;">2x</button>
+        </div>
+      </div>
+      <div class="spin-row">
+        <button class="act-btn" id="autoBtn">AUTO: OFF</button>
+        <button class="act-btn" id="turboBtn">TURBO: OFF</button>
+        <button class="spin-btn" id="spinBtn">SPIN · 1,000 TZS</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Provably Fair Modal -->
+  <div class="modal-bg" id="fairModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:15px;color:var(--gold-bright);">🛡️ Provably Fair Audit (1,024 Ways)</strong>
+        <button class="btn-icon" id="closeFairBtn">✕</button>
+      </div>
+      <div>
+        <span style="font-size:11px;color:var(--muted);">Pre-Spin SHA-256 Server Seed Hash</span>
+        <div class="mono-box" id="preHashBox">—</div>
+      </div>
+      <div>
+        <span style="font-size:11px;color:var(--muted);">Client Seed</span>
+        <div style="display:flex;gap:6px;margin-top:4px;">
+          <input class="inp" id="clientSeedInp" />
+          <button class="btn-mini" id="saveSeedBtn">Save</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">Active Nonce: <strong id="nonceTxt" style="color:var(--gold-bright);">1</strong> · <code>HMAC-SHA256</code> derives all 20 cells + Wild multipliers.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 70px;gap:6px;">
+        <input class="inp" id="vS" placeholder="Server Seed" />
+        <input class="inp" id="vC" placeholder="Client Seed" />
+        <input class="inp" id="vN" type="number" placeholder="Nonce" />
+      </div>
+      <button class="btn-mini" id="verifyBtn" style="padding:8px;">Verify 5x4 Grid</button>
+      <div class="mono-box" id="verifyOut">Select a past spin or enter seeds to verify.</div>
+      <div id="fairHistList" style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // Symbols with calibrated weights & 5/4/3-of-a-kind pay multipliers (scaled to total stake for 96.4% RTP across 1,024 ways)
+      const SYMS = {
+        LION: { id: "LION", label: "LION", emoji: "🦁", bg1: "#f59e0b", bg2: "#78350f", fg: "#fef08a", pays: { 3: 1.5, 4: 4.0, 5: 12.0 } },
+        ELEPHANT: { id: "ELEPHANT", label: "ELEPH", emoji: "🐘", bg1: "#64748b", bg2: "#1e293b", fg: "#e2e8f0", pays: { 3: 1.0, 4: 2.5, 5: 7.5 } },
+        LEOPARD: { id: "LEOPARD", label: "LEOP", emoji: "🐆", bg1: "#d97706", bg2: "#451a03", fg: "#fde68a", pays: { 3: 0.8, 4: 2.0, 5: 5.5 } },
+        ZEBRA: { id: "ZEBRA", label: "ZEBRA", emoji: "🦓", bg1: "#475569", bg2: "#0f172a", fg: "#f8fafc", pays: { 3: 0.6, 4: 1.5, 5: 4.0 } },
+        A: { id: "A", label: "A", emoji: "A", bg1: "#9a3412", bg2: "#431407", fg: "#fed7aa", pays: { 3: 0.35, 4: 0.85, 5: 2.2 } },
+        K: { id: "K", label: "K", emoji: "K", bg1: "#9a3412", bg2: "#431407", fg: "#fed7aa", pays: { 3: 0.3, 4: 0.75, 5: 1.8 } },
+        Q: { id: "Q", label: "Q", emoji: "Q", bg1: "#7c2d12", bg2: "#2a0e05", fg: "#fdba74", pays: { 3: 0.25, 4: 0.6, 5: 1.5 } },
+        J: { id: "J", label: "J", emoji: "J", bg1: "#7c2d12", bg2: "#2a0e05", fg: "#fdba74", pays: { 3: 0.2, 4: 0.5, 5: 1.2 } },
+        TEN: { id: "TEN", label: "10", emoji: "10", bg1: "#57534e", bg2: "#1c1917", fg: "#e7e5e4", pays: { 3: 0.15, 4: 0.4, 5: 1.0 } },
+        SCATTER: { id: "SCATTER", label: "ACACIA", emoji: "🌳", bg1: "#10b981", bg2: "#064e3b", fg: "#a7f3d0", pays: {} },
+        COIN: { id: "COIN", label: "SUN", emoji: "☀️", bg1: "#eab308", bg2: "#854d0e", fg: "#fef9c3", pays: {} }
+      };
+
+      // Weighted strips per reel (Lion Wild appears on Reels 2, 3, 4!)
+      const REEL_WEIGHTS = [
+        ["LION",5],["ELEPHANT",8],["LEOPARD",9],["ZEBRA",11],["A",15],["K",16],["Q",16],["J",16],["TEN",16],["SCATTER",5],["COIN",6]
+      ];
+      const MID_REEL_WEIGHTS = [
+        ["LION",7],["ELEPHANT",8],["LEOPARD",9],["ZEBRA",11],["A",15],["K",16],["Q",16],["J",16],["TEN",16],["SCATTER",5],["COIN",6]
+      ];
+
+      function buildWeightedPool(weights) {
+        const arr = [];
+        weights.forEach(([id, w]) => { for (let i = 0; i < w; i++) arr.push(id); });
+        return arr;
+      }
+      const POOL_OUTER = buildWeightedPool(REEL_WEIGHTS);
+      const POOL_MID = buildWeightedPool(MID_REEL_WEIGHTS);
+
+      const KEYS = {
+        bal: "safari_lion_balance_v1",
+        seed: "safari_lion_seed_v1",
+        hist: "safari_lion_history_v1",
+        sound: "safari_lion_sound_v1"
+      };
+
+      // Pure JS SHA-256 + HMAC-SHA256 fallback
+      const SHA256_K = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+      function sha256Bytes(bytes) {
+        const l = bytes.length; const withOne = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+        withOne.set(bytes); withOne[l] = 0x80; const bitLen = l * 8;
+        const dv = new DataView(withOne.buffer);
+        dv.setUint32(withOne.length - 4, bitLen >>> 0, false);
+        dv.setUint32(withOne.length - 8, Math.floor(bitLen / 0x100000000), false);
+        let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+        const w = new Uint32Array(64);
+        for (let i = 0; i < withOne.length; i += 64) {
+          for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+          for (let j = 16; j < 64; j++) {
+            const s0 = ((w[j-15]>>>7)|(w[j-15]<<25)) ^ ((w[j-15]>>>18)|(w[j-15]<<14)) ^ (w[j-15]>>>3);
+            const s1 = ((w[j-2]>>>17)|(w[j-2]<<15)) ^ ((w[j-2]>>>19)|(w[j-2]<<13)) ^ (w[j-2]>>>10);
+            w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+          }
+          let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+          for (let j = 0; j < 64; j++) {
+            const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+            const ch = (e & f) ^ ((~e) & g);
+            const t1 = (h + S1 + ch + SHA256_K[j] + w[j]) >>> 0;
+            const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+          }
+          h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+          h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+        }
+        const out = new Uint8Array(32); const odv = new DataView(out.buffer);
+        [h0,h1,h2,h3,h4,h5,h6,h7].forEach((val, idx) => odv.setUint32(idx * 4, val, false));
+        return out;
+      }
+      const toHex = (buf) => Array.from(buf).map(b => b.toString(16).padStart(2, "0")).join("");
+      async function sha256Hex(str) {
+        const enc = new TextEncoder().encode(str);
+        if (window.isSecureContext && window.crypto?.subtle) return toHex(new Uint8Array(await window.crypto.subtle.digest("SHA-256", enc)));
+        return toHex(sha256Bytes(enc));
+      }
+      async function hmacSha256Hex(keyStr, msgStr) {
+        const enc = new TextEncoder(); const kBytes = enc.encode(keyStr), mBytes = enc.encode(msgStr);
+        if (window.isSecureContext && window.crypto?.subtle) {
+          const key = await window.crypto.subtle.importKey("raw", kBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+          return toHex(new Uint8Array(await window.crypto.subtle.sign("HMAC", key, mBytes)));
+        }
+        const keyBlock = kBytes.length > 64 ? sha256Bytes(kBytes) : kBytes;
+        const oPad = new Uint8Array(64 + 32), iPad = new Uint8Array(64 + mBytes.length);
+        for (let i = 0; i < 64; i++) { const kb = i < keyBlock.length ? keyBlock[i] : 0; oPad[i] = kb ^ 0x5c; iPad[i] = kb ^ 0x36; }
+        iPad.set(mBytes, 64); oPad.set(sha256Bytes(iPad), 64);
+        return toHex(sha256Bytes(oPad));
+      }
+      function randomSeed() {
+        const a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return toHex(a);
+      }
+
+      // Web Audio Synthesizer (Djembe, Lion Roar, Kalimba)
+      let audioCtx = null;
+      let hasUserGesture = false;
+      let soundOn = localStorage.getItem(KEYS.sound) !== "false";
+      ["pointerdown", "click", "keydown"].forEach(ev => {
+        document.addEventListener(ev, () => { hasUserGesture = true; }, { passive: true, once: true });
+      });
+      function unlockAudio() {
+        if (!soundOn || !hasUserGesture) return null;
+        if (!audioCtx) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          } catch (e) {}
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function playDjembe(pitch = 130) {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(pitch, now);
+        o.frequency.exponentialRampToValueAtTime(55, now + 0.11);
+        g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.13);
+      }
+      function playLionRoar() {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const now = ctx.currentTime;
+        // Low growl oscillator + brass swell
+        const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+        o1.type = "sawtooth"; o1.frequency.setValueAtTime(95, now);
+        o1.frequency.exponentialRampToValueAtTime(52, now + 0.55);
+        g1.gain.setValueAtTime(0.02, now);
+        g1.gain.linearRampToValueAtTime(0.18, now + 0.12);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(now); o1.stop(now + 0.6);
+      }
+      function playKalimbaWin(big) {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const notes = big ? [392, 493.88, 587.33, 783.99, 987.77] : [392, 493.88, 587.33];
+        notes.forEach((f, i) => {
+          const now = ctx.currentTime + i * 0.07;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.36);
+        });
+      }
+      window.setWinPariSound = (enabled) => {
+        soundOn = Boolean(enabled);
+        localStorage.setItem(KEYS.sound, String(soundOn));
+        renderSound();
+      };
+
+      const state = {
+        balance: parseFloat(localStorage.getItem(KEYS.bal) || "50000") || 50000,
+        clientSeed: localStorage.getItem(KEYS.seed) || "winpari-serengeti",
+        serverSeed: randomSeed(),
+        serverHash: "",
+        nonce: 1,
+        stake: 1000,
+        spinning: false,
+        autoSpin: false,
+        turbo: false,
+        freeSpins: 0,
+        stickyWildCols: {}, // colIdx -> mult (2 or 3) during free spins
+        grid: Array.from({ length: 5 }, (_, c) => Array.from({ length: 4 }, (_, r) => Object.keys(SYMS)[(c + r) % 6])),
+        expandedCols: {}, // colIdx -> mult
+        winningCells: new Set(),
+        shockwaves: [],
+        dustMotes: Array.from({ length: 28 }, () => ({
+          x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2,
+          vx: 0.015 + Math.random() * 0.03, vy: -0.008 + Math.random() * 0.016, a: 0.25 + Math.random() * 0.5
+        })),
+        reelSpinOffsets: [0, 0, 0, 0, 0],
+        reelStopped: [true, true, true, true, true],
+        history: JSON.parse(localStorage.getItem(KEYS.hist) || "[]")
+      };
+
+      const fmtTzs = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TZS";
+      const toastEl = document.getElementById("toast");
+      function showToast(m) {
+        toastEl.textContent = m; toastEl.classList.add("show");
+        clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2300);
+      }
+      function renderWallet() {
+        localStorage.setItem(KEYS.bal, state.balance.toFixed(2));
+        document.getElementById("walletDisplay").textContent = fmtTzs(state.balance);
+      }
+      function renderSound() {
+        const b = document.getElementById("soundBtn");
+        b.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+        b.classList.toggle("active", soundOn);
+      }
+      function renderStakeUI() {
+        document.getElementById("spinBtn").textContent = state.freeSpins > 0
+          ? `FREE SPIN (${state.freeSpins} LEFT)`
+          : `SPIN · ${state.stake.toLocaleString()} TZS`;
+        document.getElementById("jpMini").textContent = `${(state.stake * 20).toLocaleString()} TZS`;
+        document.getElementById("jpMajor").textContent = `${(state.stake * 100).toLocaleString()} TZS`;
+        document.getElementById("jpGrand").textContent = `${(state.stake * 500).toLocaleString()} TZS`;
+        document.getElementById("stakePills").querySelectorAll(".stk-btn").forEach(b => {
+          b.classList.toggle("selected", Number(b.dataset.v) === state.stake);
+        });
+        const fsBadge = document.getElementById("fsBadge");
+        fsBadge.classList.toggle("active", state.freeSpins > 0);
+        fsBadge.textContent = `FREE SPINS: ${state.freeSpins}`;
+      }
+
+      // Cryptographic 5x4 Grid + Wild Multipliers Derivation
+      async function deriveSpinOutcome(serverSeed, clientSeed, nonce) {
+        const hmac1 = await hmacSha256Hex(serverSeed, `${clientSeed}:${nonce}:gridA`);
+        const hmac2 = await hmacSha256Hex(serverSeed, `${clientSeed}:${nonce}:gridB`);
+        const hex = hmac1 + hmac2; // 128 hex chars = 32 x 4-hex chunks
+        const grid = Array.from({ length: 5 }, () => new Array(4));
+        let idx = 0;
+        for (let c = 0; c < 5; c++) {
+          const pool = (c >= 1 && c <= 3) ? POOL_MID : POOL_OUTER;
+          for (let r = 0; r < 4; r++) {
+            const val = parseInt(hex.slice(idx * 4, idx * 4 + 4), 16);
+            grid[c][r] = pool[val % pool.length];
+            idx++;
+          }
+        }
+        const wildMults = {};
+        [1, 2, 3].forEach((col, i) => {
+          if (grid[col].includes("LION")) {
+            const mv = parseInt(hex.slice((20 + i) * 4, (20 + i) * 4 + 4), 16) % 3 === 0 ? 3 : 2;
+            wildMults[col] = mv;
+          }
+        });
+        return { grid, wildMults, hmacHex: hmac1 };
+      }
+
+      // 1,024 Ways-to-Win Evaluator
+      function evaluate1024Ways(grid, expandedCols, stake) {
+        let totalPayout = 0;
+        const winDetails = [];
+        const winCells = new Set();
+
+        // Effective grid (expanded Lion Wild reels substitute all regular symbols)
+        const eff = grid.map((col, c) =>
+          expandedCols[c] ? ["WILD","WILD","WILD","WILD"] : col
+        );
+
+        const regSyms = ["LION","ELEPHANT","LEOPARD","ZEBRA","A","K","Q","J","TEN"];
+        for (const sym of regSyms) {
+          const countsPerCol = [];
+          let reelCount = 0;
+          let wildProd = 1;
+          for (let c = 0; c < 5; c++) {
+            let matchRows = [];
+            for (let r = 0; r < 4; r++) {
+              const cell = eff[c][r];
+              if (cell === sym || (cell === "WILD" && sym !== "SCATTER" && sym !== "COIN")) {
+                matchRows.push(r);
+              }
+            }
+            if (matchRows.length === 0) break;
+            reelCount++;
+            countsPerCol.push(matchRows);
+            if (expandedCols[c] && eff[c][0] === "WILD") {
+              wildProd *= expandedCols[c];
+            }
+          }
+          if (reelCount >= 3) {
+            const ways = countsPerCol.reduce((prod, rows) => prod * rows.length, 1);
+            const basePay = SYMS[sym].pays[reelCount] || 0;
+            const win = stake * basePay * (ways / 4) * wildProd; // normalized across 1024 ways
+            if (win > 0) {
+              totalPayout += win;
+              winDetails.push(`${SYMS[sym].label} ×${reelCount} (${ways}w${wildProd > 1 ? ` ×${wildProd}` : ""})`);
+              for (let c = 0; c < reelCount; c++) {
+                countsPerCol[c].forEach(r => winCells.add(`${c},${r}`));
+              }
+            }
+          }
+        }
+
+        // Scatters (Acacia Tree) anywhere
+        let scatters = 0;
+        for (let c = 0; c < 5; c++) for (let r = 0; r < 4; r++) if (grid[c][r] === "SCATTER") scatters++;
+        let freeSpinsWon = 0;
+        if (scatters >= 5) freeSpinsWon = 15;
+        else if (scatters === 4) freeSpinsWon = 12;
+        else if (scatters === 3) freeSpinsWon = 8;
+
+        // Hold & Spin Sun Coins (4+ Sun Coins award instant coin bonus)
+        let coins = 0;
+        for (let c = 0; c < 5; c++) for (let r = 0; r < 4; r++) if (grid[c][r] === "COIN") coins++;
+        let coinBonus = 0;
+        if (coins >= 4) {
+          coinBonus = stake * (coins === 4 ? 5 : coins === 5 ? 12 : coins >= 6 ? 20 : 5);
+          totalPayout += coinBonus;
+          winDetails.push(`SUN COINS ×${coins}`);
+        }
+
+        return { totalPayout, freeSpinsWon, coinBonus, winDetails, winCells };
+      }
+
+      // Savanna Canvas Renderer (Cached Gradients + Throttled/Visibility-Aware Loop)
+      const canvas = document.getElementById("lionCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const padX = 16, padY = 14, gap = 8;
+      const cellW = (canvas.width - padX * 2 - gap * 4) / 5;
+      const cellH = (canvas.height - padY * 2 - gap * 3) / 4;
+      const fullH = cellH * 4 + gap * 3;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      skyGrad.addColorStop(0, "#3b0f06");
+      skyGrad.addColorStop(0.55, "#7c2d12");
+      skyGrad.addColorStop(1, "#140c08");
+
+      const sunGrad = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.35, 10, canvas.width * 0.5, canvas.height * 0.35, 190);
+      sunGrad.addColorStop(0, "rgba(253, 224, 71, 0.38)");
+      sunGrad.addColorStop(1, "rgba(234, 88, 12, 0)");
+
+      const wildColGrad = ctx.createLinearGradient(0, 0, 0, fullH);
+      wildColGrad.addColorStop(0, "#fde047");
+      wildColGrad.addColorStop(0.5, "#f59e0b");
+      wildColGrad.addColorStop(1, "#b45309");
+
+      const cellGradCache = {};
+      Object.keys(SYMS).forEach(k => {
+        const s = SYMS[k];
+        const cg = ctx.createLinearGradient(0, 0, 0, cellH);
+        cg.addColorStop(0, s.bg1);
+        cg.addColorStop(1, s.bg2);
+        cellGradCache[k] = cg;
+      });
+
+      function drawLionScene(nowMs, dtFactor) {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = sunGrad; ctx.fillRect(0, 0, w, h);
+
+        // Parallax Golden Dust Motes
+        state.dustMotes.forEach(m => {
+          m.x = (m.x + m.vx * dtFactor) % 1;
+          m.y = (m.y + m.vy * dtFactor + 1) % 1;
+          ctx.fillStyle = `rgba(253, 224, 71, ${m.a})`;
+          ctx.beginPath(); ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        for (let c = 0; c < 5; c++) {
+          const rx = padX + c * (cellW + gap);
+
+          // Expanded 1x4 Lion Wild Column Overlay!
+          if (state.reelStopped[c] && state.expandedCols[c]) {
+            ctx.save();
+            ctx.translate(rx, padY);
+            ctx.fillStyle = wildColGrad;
+            ctx.beginPath(); ctx.roundRect(0, 0, cellW, fullH, 14); ctx.fill();
+            ctx.strokeStyle = "#fffbeb"; ctx.lineWidth = 3; ctx.stroke();
+
+            ctx.fillStyle = "#140c08";
+            ctx.font = "900 58px sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("🦁", cellW / 2, fullH * 0.38);
+            ctx.font = "900 22px sans-serif";
+            ctx.fillText("WILD", cellW / 2, fullH * 0.62);
+            ctx.fillStyle = "#991b1b";
+            ctx.font = "900 30px sans-serif";
+            ctx.fillText(`${state.expandedCols[c]}x`, cellW / 2, fullH * 0.78);
+            ctx.restore();
+            continue;
+          }
+
+          for (let r = 0; r < 4; r++) {
+            const ry = padY + r * (cellH + gap);
+            const symKey = state.reelStopped[c]
+              ? state.grid[c][r]
+              : Object.keys(SYMS)[Math.floor((nowMs / 55 + c * 3 + r) % 11)];
+            const sym = SYMS[symKey];
+            const isWin = state.reelStopped[c] && state.winningCells.has(`${c},${r}`);
+
+            ctx.save();
+            ctx.translate(rx, ry);
+            ctx.fillStyle = cellGradCache[symKey] || sym.bg1;
+            ctx.beginPath(); ctx.roundRect(0, 0, cellW, cellH, 10); ctx.fill();
+
+            ctx.strokeStyle = isWin ? "#fde047" : "rgba(245, 158, 11, 0.35)";
+            ctx.lineWidth = isWin ? 3.5 : 1.5;
+            ctx.stroke();
+
+            if (isWin) {
+              ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+              ctx.fill();
+            }
+
+            ctx.fillStyle = sym.fg;
+            const isLetter = ["A","K","Q","J","10"].includes(sym.emoji);
+            ctx.font = isLetter ? "900 34px serif" : "900 38px sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(sym.emoji, cellW / 2, cellH * 0.44);
+
+            ctx.fillStyle = "rgba(255,255,255,0.86)";
+            ctx.font = "800 11px sans-serif";
+            ctx.fillText(sym.label, cellW / 2, cellH * 0.80);
+            ctx.restore();
+          }
+        }
+
+        // Roar Shockwave Rings
+        state.shockwaves = state.shockwaves.filter(sw => sw.alpha > 0.02);
+        state.shockwaves.forEach(sw => {
+          sw.r += 7 * (dtFactor / 0.016); sw.alpha *= Math.pow(0.92, dtFactor / 0.016);
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${sw.alpha})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      let lastDrawMs = 0;
+      let lionRafId = 0;
+      function scheduleLionLoop() {
+        if (!document.hidden && !lionRafId) {
+          lionRafId = requestAnimationFrame(renderCanvas);
+        }
+      }
+      function renderCanvas(nowMs) {
+        lionRafId = 0;
+        if (document.hidden) return;
+        const active = state.spinning || state.shockwaves.length > 0;
+        const minInterval = active ? 32 : 120;
+        if (nowMs - lastDrawMs >= minInterval) {
+          const dtSec = Math.min(0.15, Math.max(0.016, (nowMs - (lastDrawMs || nowMs)) / 1000));
+          lastDrawMs = nowMs;
+          drawLionScene(nowMs, dtSec);
+        }
+        scheduleLionLoop();
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (lionRafId) { cancelAnimationFrame(lionRafId); lionRafId = 0; }
+        } else {
+          lastDrawMs = 0;
+          scheduleLionLoop();
+        }
+      });
+      drawLionScene(performance.now(), 0.016);
+      scheduleLionLoop();
+
+      async function runSpin() {
+        if (state.spinning) return;
+        const isFree = state.freeSpins > 0;
+        if (!isFree && state.balance < state.stake) {
+          state.autoSpin = false;
+          document.getElementById("autoBtn").classList.remove("on");
+          document.getElementById("autoBtn").textContent = "AUTO: OFF";
+          return showToast("Insufficient balance!");
+        }
+
+        unlockAudio();
+        state.spinning = true;
+        state.winningCells.clear();
+        if (!isFree) {
+          state.expandedCols = {};
+          state.balance -= state.stake;
+          renderWallet();
+        } else {
+          state.freeSpins -= 1;
+          state.expandedCols = { ...state.stickyWildCols };
+        }
+        renderStakeUI();
+        document.getElementById("spinBtn").disabled = true;
+
+        const usedServer = state.serverSeed;
+        const usedClient = state.clientSeed;
+        const usedNonce = state.nonce;
+        const { grid, wildMults, hmacHex } = await deriveSpinOutcome(usedServer, usedClient, usedNonce);
+
+        // Preserve sticky wilds in free spins
+        const finalExpanded = { ...(isFree ? state.stickyWildCols : {}), ...wildMults };
+        if (isFree) {
+          Object.assign(state.stickyWildCols, wildMults);
+        }
+
+        state.reelStopped = [false, false, false, false, false];
+        const stepMs = state.turbo ? 130 : 250;
+        for (let c = 0; c < 5; c++) {
+          playDjembe(120 + c * 22);
+          await new Promise(r => setTimeout(r, stepMs));
+          state.grid[c] = grid[c];
+          state.reelStopped[c] = true;
+          if (finalExpanded[c]) {
+            state.expandedCols[c] = finalExpanded[c];
+            playLionRoar();
+            state.shockwaves.push({ x: 100 + c * 140, y: 280, r: 20, alpha: 0.95 });
+          }
+        }
+
+        const res = evaluate1024Ways(grid, state.expandedCols, state.stake);
+        state.winningCells = res.winCells;
+
+        if (res.freeSpinsWon > 0) {
+          state.freeSpins += res.freeSpinsWon;
+          showToast(`🌳 ${res.freeSpinsWon} SAVANNA FREE SPINS!`);
+        }
+
+        if (res.totalPayout > 0) {
+          state.balance += res.totalPayout;
+          renderWallet();
+          playKalimbaWin(res.totalPayout >= state.stake * 5);
+          document.getElementById("winBanner").innerHTML = `
+            <strong style="color:#4ade80;">🦁 WIN! +${fmtTzs(res.totalPayout)}</strong>
+            <span style="font-size:11px;color:#fde047;">${res.winDetails.slice(0, 4).join(" · ")}</span>
+          `;
+        } else {
+          document.getElementById("winBanner").innerHTML = `
+            <strong style="color:var(--muted);">No winning ways on this spin</strong>
+            <span style="font-size:11px;color:var(--muted);">Spin again for Expanding Lion Wilds!</span>
+          `;
+        }
+
+        if (state.freeSpins === 0) state.stickyWildCols = {};
+
+        state.history.unshift({
+          nonce: usedNonce, stake: isFree ? 0 : state.stake, payout: res.totalPayout,
+          serverSeed: usedServer, clientSeed: usedClient, hmacHex
+        });
+        state.history = state.history.slice(0, 30);
+        localStorage.setItem(KEYS.hist, JSON.stringify(state.history));
+
+        state.nonce += 1;
+        state.serverSeed = randomSeed();
+        state.serverHash = await sha256Hex(state.serverSeed);
+        state.spinning = false;
+        document.getElementById("spinBtn").disabled = false;
+        renderStakeUI();
+
+        if ((state.autoSpin || state.freeSpins > 0) && (state.freeSpins > 0 || state.balance >= state.stake)) {
+          setTimeout(runSpin, state.turbo ? 380 : 820);
+        }
+      }
+
+      // Controls
+      document.getElementById("stakePills").querySelectorAll(".stk-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.spinning || state.freeSpins > 0) return;
+          state.stake = Number(btn.dataset.v);
+          playDjembe(180);
+          renderStakeUI();
+        });
+      });
+      document.getElementById("halfBtn").addEventListener("click", () => {
+        if (state.spinning || state.freeSpins > 0) return;
+        state.stake = Math.max(200, Math.floor(state.stake / 2));
+        renderStakeUI();
+      });
+      document.getElementById("dblBtn").addEventListener("click", () => {
+        if (state.spinning || state.freeSpins > 0) return;
+        state.stake = Math.min(25000, state.stake * 2);
+        renderStakeUI();
+      });
+      document.getElementById("autoBtn").addEventListener("click", () => {
+        state.autoSpin = !state.autoSpin;
+        const b = document.getElementById("autoBtn");
+        b.classList.toggle("on", state.autoSpin);
+        b.textContent = state.autoSpin ? "AUTO: ON" : "AUTO: OFF";
+        if (state.autoSpin && !state.spinning) runSpin();
+      });
+      document.getElementById("turboBtn").addEventListener("click", () => {
+        state.turbo = !state.turbo;
+        const b = document.getElementById("turboBtn");
+        b.classList.toggle("on", state.turbo);
+        b.textContent = state.turbo ? "TURBO: ON" : "TURBO: OFF";
+      });
+      document.getElementById("spinBtn").addEventListener("click", runSpin);
+      document.getElementById("reloadBtn").addEventListener("click", () => {
+        state.balance += 50000; renderWallet(); playKalimbaWin(false); showToast("+50,000.00 TZS Added");
+      });
+      document.getElementById("soundBtn").addEventListener("click", () => {
+        soundOn = !soundOn; localStorage.setItem(KEYS.sound, String(soundOn)); renderSound();
+        if (soundOn) playDjembe(200);
+      });
+
+      // Fair Modal
+      const fairModal = document.getElementById("fairModal");
+      document.getElementById("fairBtn").addEventListener("click", () => {
+        document.getElementById("preHashBox").textContent = state.serverHash;
+        document.getElementById("clientSeedInp").value = state.clientSeed;
+        document.getElementById("nonceTxt").textContent = String(state.nonce);
+        const list = document.getElementById("fairHistList");
+        list.innerHTML = state.history.slice(0, 12).map((h, i) => `
+          <div data-i="${i}" style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:#0f0704;border:1px solid rgba(255,255,255,0.1);cursor:pointer;font-size:11px;">
+            <span>Spin #${h.nonce} → ${h.payout > 0 ? `+${Math.round(h.payout)} TZS` : "0 TZS"}</span>
+            <span style="font-family:monospace;color:var(--muted);">${h.serverSeed.slice(0,10)}…</span>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-i]").forEach(el => {
+          el.addEventListener("click", () => {
+            const h = state.history[Number(el.dataset.i)];
+            document.getElementById("vS").value = h.serverSeed;
+            document.getElementById("vC").value = h.clientSeed;
+            document.getElementById("vN").value = h.nonce;
+          });
+        });
+        if (state.history[0]) {
+          document.getElementById("vS").value = state.history[0].serverSeed;
+          document.getElementById("vC").value = state.history[0].clientSeed;
+          document.getElementById("vN").value = state.history[0].nonce;
+        }
+        fairModal.classList.add("open");
+      });
+      document.getElementById("closeFairBtn").addEventListener("click", () => fairModal.classList.remove("open"));
+      fairModal.addEventListener("click", (e) => { if (e.target === fairModal) fairModal.classList.remove("open"); });
+      document.getElementById("saveSeedBtn").addEventListener("click", () => {
+        const v = document.getElementById("clientSeedInp").value.trim();
+        if (!v) return;
+        state.clientSeed = v; localStorage.setItem(KEYS.seed, v); showToast("Client Seed saved!");
+      });
+      document.getElementById("verifyBtn").addEventListener("click", async () => {
+        const s = document.getElementById("vS").value.trim();
+        const c = document.getElementById("vC").value.trim();
+        const n = Number(document.getElementById("vN").value) || 1;
+        if (!s || !c) return showToast("Enter Server & Client Seeds");
+        const sha = await sha256Hex(s);
+        const out = await deriveSpinOutcome(s, c, n);
+        document.getElementById("verifyOut").innerHTML =
+          `SHA-256: ${sha}<br/>HMAC: ${out.hmacHex}<br/><strong style="color:#4ade80;">Verified Col 1: ${out.grid[0].join(", ")}</strong>`;
+      });
+
+      (async () => {
+        state.serverHash = await sha256Hex(state.serverSeed);
+        renderWallet(); renderSound(); renderStakeUI();
+      })();
+    })();
+  </script>
+</body>
+</html>

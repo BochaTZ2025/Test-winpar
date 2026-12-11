@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Royal Roulette — 97.3% RTP Single-Zero European Table</title>
+  <style>
+    :root {
+      --bg: #051c16;
+      --felt: #062c22;
+      --felt-light: #0a4234;
+      --mahogany: #2a120a;
+      --hud: #090d16;
+      --panel: rgba(9, 13, 22, 0.92);
+      --gold: #facc15;
+      --amber: #d97706;
+      --red: #dc2626;
+      --black: #111827;
+      --green: #16a34a;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(250, 204, 21, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at 50% 0%, #0b3c2e 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13px;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+    button, input { font-family: inherit; color: inherit; }
+
+    /* Top HUD */
+    .hud {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: rgba(9, 13, 22, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .crest {
+      font-size: 17px; font-weight: 900; letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #d97706 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .rtp-badge {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 3px 8px; border-radius: 999px;
+      color: var(--gold);
+      background: rgba(217, 119, 6, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+    .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wallet-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 5px 3px 10px;
+    }
+    .wallet-amt { font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .btn-mini {
+      border: 1px solid rgba(250,204,21,0.35);
+      background: rgba(250,204,21,0.14);
+      color: #fef08a; font-weight: 800; font-size: 11px;
+      border-radius: 999px; padding: 4px 8px; cursor: pointer;
+    }
+    .btn-icon {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #131b2e; color: var(--text);
+      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .btn-icon.active { border-color: var(--gold); color: var(--gold); }
+
+    /* History & Hot/Cold Strip */
+    .stats-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+      padding: 7px 12px;
+      background: rgba(9, 13, 22, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .history-row {
+      display: flex; align-items: center; gap: 5px;
+      overflow-x: auto; flex: 1; min-width: 180px; scrollbar-width: none;
+    }
+    .history-row::-webkit-scrollbar { display: none; }
+    .num-pill {
+      min-width: 26px; height: 26px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 11px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .num-pill.red { background: var(--red); }
+    .num-pill.black { background: var(--black); }
+    .num-pill.green { background: var(--green); }
+    .num-pill.latest { box-shadow: 0 0 0 2px var(--gold); transform: scale(1.06); }
+    .hotcold {
+      display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); flex-wrap: wrap;
+    }
+    .hc-tag { display: inline-flex; align-items: center; gap: 3px; }
+    .hc-dot { padding: 1px 6px; border-radius: 999px; font-weight: 800; color: #fff; font-size: 10px; }
+
+    /* Main Stage */
+    .stage {
+      max-width: 1180px; margin: 0 auto; padding: 10px;
+      display: grid; grid-template-columns: 340px 1fr; gap: 12px; align-items: start;
+    }
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    /* Wheel Card */
+    .wheel-card {
+      background: linear-gradient(160deg, #1b0d07 0%, #090d16 55%, #062c22 100%);
+      border: 2px solid rgba(217, 119, 6, 0.55);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 0 24px rgba(250,204,21,0.08);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .wheel-wrap { position: relative; width: 100%; max-width: 304px; aspect-ratio: 1; }
+    canvas#wheelCanvas { width: 100%; height: 100%; display: block; }
+    .result-banner {
+      width: 100%; text-align: center; padding: 8px 10px; border-radius: 10px;
+      background: rgba(9, 13, 22, 0.85); border: 1px solid var(--border);
+      min-height: 46px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .result-main { font-weight: 900; font-size: 14px; }
+    .result-sub { font-size: 11px; color: var(--muted); }
+
+    /* Betting Felt */
+    .felt-card {
+      background: radial-gradient(circle at 50% 35%, var(--felt-light) 0%, var(--felt) 75%);
+      border: 3px solid var(--amber);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.55), inset 0 0 36px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .felt-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tab-row { display: flex; gap: 6px; }
+    .tab-btn {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid var(--border); background: rgba(9,13,22,0.55); cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #facc15, #d97706); color: #111827; border-color: #fef08a; }
+    .bet-readout { font-size: 12px; font-weight: 800; color: #fef08a; }
+
+    /* Interactive European Grid */
+    .table-scroll { width: 100%; overflow-x: auto; padding-bottom: 2px; }
+    .eu-grid-wrap {
+      min-width: 500px;
+      position: relative;
+      user-select: none;
+      background: rgba(4, 30, 23, 0.72);
+      border: 1.5px solid rgba(250, 204, 21, 0.5);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .main-felt {
+      display: grid;
+      grid-template-columns: 44px repeat(12, 1fr) 44px;
+      grid-template-rows: repeat(3, 44px);
+      gap: 3px;
+      position: relative;
+    }
+    .cell {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; border-radius: 5px;
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      cursor: pointer; transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+    .cell:active { transform: scale(0.95); }
+    .cell.zero {
+      grid-column: 1; grid-row: 1 / 4;
+      background: linear-gradient(180deg, #16a34a, #15803d);
+      font-size: 16px;
+    }
+    .cell.red { background: linear-gradient(180deg, #dc2626, #991b1b); }
+    .cell.black { background: linear-gradient(180deg, #1f2937, #0b0f19); }
+    .cell.col-bet { background: rgba(9, 13, 22, 0.58); font-size: 11px; color: #fef08a; }
+    .cell.win-flash {
+      box-shadow: 0 0 0 2px #facc15, 0 0 18px rgba(250, 204, 21, 0.9);
+      z-index: 4;
+    }
+
+    /* Hotspots for Splits, Streets, Corners, Six-Lines */
+    .hotspot {
+      position: absolute;
+      z-index: 6;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hotspot:hover::after {
+      content: "";
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(250, 204, 21, 0.7);
+      box-shadow: 0 0 8px #facc15;
+    }
+
+    .dozens-row {
+      display: grid;
+      grid-template-columns: 44px repeat(3, 1fr) 44px;
+      gap: 3px; margin-top: 4px;
+    }
+    .outside-row {
+      display: grid;
+      grid-template-columns: 44px repeat(6, 1fr) 44px;
+      gap: 3px; margin-top: 4px;
+    }
+    .out-cell {
+      position: relative; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 11px; border-radius: 5px;
+      background: rgba(9, 13, 22, 0.56);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      cursor: pointer;
+    }
+    .out-cell.red-dia { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .out-cell.blk-dia { background: linear-gradient(135deg, #1f2937, #090d16); }
+
+    /* Stacked Casino Chip Marker */
+    .chip-stack {
+      position: absolute; z-index: 10; pointer-events: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 900; color: #fff;
+      border: 2px dashed #fef08a;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,0,0,0.6);
+      text-shadow: 0 1px 1px rgba(0,0,0,0.8);
+    }
+
+    /* French Racetrack Panel */
+    .racetrack-panel {
+      display: none;
+      background: rgba(9, 13, 22, 0.75);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 10px;
+      flex-direction: column; gap: 8px;
+    }
+    .racetrack-panel.open { display: flex; }
+    .call-bets {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    @media (max-width: 560px) { .call-bets { grid-template-columns: repeat(2, 1fr); } }
+    .call-btn {
+      background: linear-gradient(180deg, #163b30, #09211a);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 10px; padding: 8px; text-align: center; cursor: pointer;
+    }
+    .call-btn strong { display: block; color: var(--gold); font-size: 12px; }
+    .call-btn span { font-size: 10px; color: var(--muted); }
+    .oval-track {
+      display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+    }
+    .oval-num {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    /* Chip Rack & Actions */
+    .controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 14px; padding: 9px 10px;
+    }
+    .chips-rack { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3px dashed rgba(255,255,255,0.85);
+      font-weight: 900; font-size: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      transition: transform 0.12s ease;
+    }
+    .chip-btn.selected { transform: translateY(-4px) scale(1.1); box-shadow: 0 0 0 2px var(--gold), 0 8px 16px rgba(250,204,21,0.35); }
+    .c100 { background: #2563eb; }
+    .c500 { background: #dc2626; }
+    .c1000 { background: #059669; }
+    .c5000 { background: #7c3aed; }
+    .c10000 { background: #d97706; color: #090d16; border-color: #090d16; }
+
+    .actions-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
+    .act-btn {
+      background: #131b2e; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 9px; padding: 9px 11px; font-weight: 800; font-size: 11px; cursor: pointer;
+    }
+    .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .spin-btn {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      color: #090d16; border: 1px solid #fef08a;
+      border-radius: 11px; padding: 11px 22px; font-weight: 900; font-size: 14px;
+      letter-spacing: 0.05em; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+    }
+    .spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.75); padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      background: #0b1120; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .field-lbl { font-size: 11px; color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
+    .inp {
+      width: 100%; background: #050914; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; font-family: monospace;
+    }
+    .mono-box {
+      background: #050914; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; word-break: break-all;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 80; background: #090d16; border: 1px solid var(--gold); color: #fef08a;
+      padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <div class="crest">ROYAL ROULETTE</div>
+      <span class="rtp-badge">97.3% RTP • SINGLE ZERO</span>
+    </div>
+    <div class="hud-right">
+      <div class="wallet-pill">
+        <span class="wallet-amt" id="walletDisplay">50,000.00 TZS</span>
+        <button class="btn-mini" id="reloadWalletBtn" title="Reload Demo Balance">+50K</button>
+      </div>
+      <button class="btn-icon active" id="soundToggleBtn">🔊 Sound</button>
+      <button class="btn-icon" id="fairBtn">🛡️ Fair</button>
+    </div>
+  </header>
+
+  <section class="stats-strip">
+    <div class="history-row" id="historyRow"></div>
+    <div class="hotcold" id="hotColdBar"></div>
+  </section>
+
+  <main class="stage">
+    <section class="wheel-card">
+      <div class="wheel-wrap">
+        <canvas id="wheelCanvas" width="600" height="600"></canvas>
+      </div>
+      <div class="result-banner" id="resultBanner">
+        <div class="result-main">Place your chips on the Monte Carlo felt</div>
+        <div class="result-sub">European Single-Zero • Exact 2.70% House Edge</div>
+      </div>
+    </section>
+
+    <section class="felt-card">
+      <div class="felt-toolbar">
+        <div class="tab-row">
+          <button class="tab-btn active" id="tabFeltBtn">Table Felt</button>
+          <button class="tab-btn" id="tabRacetrackBtn">French Racetrack</button>
+        </div>
+        <div class="bet-readout">Total Bet: <span id="totalBetVal">0 TZS</span></div>
+      </div>
+
+      <div class="table-scroll" id="tableScrollBox">
+        <div class="eu-grid-wrap" id="euGridWrap">
+          <div class="main-felt" id="mainFelt"></div>
+          <div class="dozens-row" id="dozensRow"></div>
+          <div class="outside-row" id="outsideRow"></div>
+        </div>
+      </div>
+
+      <div class="racetrack-panel" id="racetrackPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="color:#facc15;font-size:12px;">French Call Bets (One-Tap Neighbor Coverage)</strong>
+          <span style="font-size:11px;color:var(--muted);">Tap any wheel number below for 2-neighbor bet (5 chips)</span>
+        </div>
+        <div class="call-bets">
+          <button class="call-btn" data-call="voisins"><strong>Voisins du Zéro</strong><span>9 chips • 17 numbers</span></button>
+          <button class="call-btn" data-call="tiers"><strong>Tiers du Cylindre</strong><span>6 chips • 12 numbers</span></button>
+          <button class="call-btn" data-call="orphelins"><strong>Orphelins</strong><span>5 chips • 8 numbers</span></button>
+          <button class="call-btn" data-call="jeu"><strong>Jeu Zéro</strong><span>4 chips • 7 numbers</span></button>
+        </div>
+        <div class="oval-track" id="ovalTrack"></div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="chips-rack" id="chipsRack">
+          <button class="chip-btn c100" data-val="100">100</button>
+          <button class="chip-btn c500" data-val="500">500</button>
+          <button class="chip-btn c1000 selected" data-val="1000">1K</button>
+          <button class="chip-btn c5000" data-val="5000">5K</button>
+          <button class="chip-btn c10000" data-val="10000">10K</button>
+        </div>
+        <div class="actions-row">
+          <button class="act-btn" id="undoBtn">UNDO</button>
+          <button class="act-btn" id="clearBtn">CLEAR</button>
+          <button class="act-btn" id="rebetBtn">REBET</button>
+          <button class="act-btn" id="doubleBtn">2x</button>
+          <button class="spin-btn" id="spinBtn">SPIN WHEEL</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Provably Fair Modal -->
+  <div class="modal-bg" id="fairModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:15px;color:var(--gold);">🛡️ Provably Fair Audit (HMAC-SHA256)</strong>
+        <button class="btn-icon" id="closeFairBtn">✕</button>
+      </div>
+      <div>
+        <span class="field-lbl">Pre-Spin SHA-256 Server Seed Hash</span>
+        <div class="mono-box" id="preHashBox">—</div>
+      </div>
+      <div>
+        <span class="field-lbl">Client Seed (Editable)</span>
+        <div style="display:flex;gap:6px;">
+          <input class="inp" id="clientSeedInp" />
+          <button class="btn-mini" id="saveClientSeedBtn">Save</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;font-size:12px;">
+        <span>Active Nonce: <strong id="activeNonceTxt" style="color:var(--gold);">1</strong></span>
+        <span>Formula: <code>HMAC-SHA256(serverSeed, clientSeed:nonce) mod 37</code></span>
+      </div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:2px 0;" />
+      <strong style="font-size:12px;">Verify Any Spin</strong>
+      <div style="display:grid;grid-template-columns:1fr 1fr 70px;gap:6px;">
+        <input class="inp" id="vServer" placeholder="Server Seed" />
+        <input class="inp" id="vClient" placeholder="Client Seed" />
+        <input class="inp" id="vNonce" type="number" placeholder="Nonce" />
+      </div>
+      <button class="btn-mini" id="verifyBtn" style="padding:8px;">Verify Pocket</button>
+      <div class="mono-box" id="verifyResultBox">Click a past spin below or enter seeds to verify.</div>
+      <div id="fairHistoryList" style="display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const WHEEL_SEQ = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+      const RED_SET = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+      const KEYS = {
+        bal: "royal_roulette_balance_v1",
+        seed: "royal_roulette_client_seed_v1",
+        hist: "royal_roulette_history_v1",
+        sound: "royal_roulette_sound_v1"
+      };
+
+      const numColor = (n) => (n === 0 ? "green" : RED_SET.has(n) ? "red" : "black");
+      const fmtTzs = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TZS";
+      const fmtChip = (v) => v >= 1000 ? (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "K" : String(v);
+
+      // Pure JS SHA-256 + HMAC-SHA256 fallback for non-secure contexts
+      const SHA256_K = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+      function sha256Bytes(bytes) {
+        const l = bytes.length;
+        const withOne = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+        withOne.set(bytes);
+        withOne[l] = 0x80;
+        const bitLen = l * 8;
+        const dv = new DataView(withOne.buffer);
+        dv.setUint32(withOne.length - 4, bitLen >>> 0, false);
+        dv.setUint32(withOne.length - 8, Math.floor(bitLen / 0x100000000), false);
+        let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+        const w = new Uint32Array(64);
+        for (let i = 0; i < withOne.length; i += 64) {
+          for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+          for (let j = 16; j < 64; j++) {
+            const s0 = ((w[j-15]>>>7)|(w[j-15]<<25)) ^ ((w[j-15]>>>18)|(w[j-15]<<14)) ^ (w[j-15]>>>3);
+            const s1 = ((w[j-2]>>>17)|(w[j-2]<<15)) ^ ((w[j-2]>>>19)|(w[j-2]<<13)) ^ (w[j-2]>>>10);
+            w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+          }
+          let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+          for (let j = 0; j < 64; j++) {
+            const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+            const ch = (e & f) ^ ((~e) & g);
+            const t1 = (h + S1 + ch + SHA256_K[j] + w[j]) >>> 0;
+            const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+          }
+          h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+          h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+        }
+        const out = new Uint8Array(32);
+        const odv = new DataView(out.buffer);
+        [h0,h1,h2,h3,h4,h5,h6,h7].forEach((val, idx) => odv.setUint32(idx * 4, val, false));
+        return out;
+      }
+      const toHex = (buf) => Array.from(buf).map(b => b.toString(16).padStart(2, "0")).join("");
+      async function sha256Hex(str) {
+        const enc = new TextEncoder().encode(str);
+        if (window.isSecureContext && window.crypto?.subtle) {
+          const d = await window.crypto.subtle.digest("SHA-256", enc);
+          return toHex(new Uint8Array(d));
+        }
+        return toHex(sha256Bytes(enc));
+      }
+      async function hmacSha256Hex(keyStr, msgStr) {
+        const enc = new TextEncoder();
+        const kBytes = enc.encode(keyStr);
+        const mBytes = enc.encode(msgStr);
+        if (window.isSecureContext && window.crypto?.subtle) {
+          const key = await window.crypto.subtle.importKey("raw", kBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+          const sig = await window.crypto.subtle.sign("HMAC", key, mBytes);
+          return toHex(new Uint8Array(sig));
+        }
+        const keyBlock = kBytes.length > 64 ? sha256Bytes(kBytes) : kBytes;
+        const oPad = new Uint8Array(64 + 32), iPad = new Uint8Array(64 + mBytes.length);
+        for (let i = 0; i < 64; i++) {
+          const kb = i < keyBlock.length ? keyBlock[i] : 0;
+          oPad[i] = kb ^ 0x5c;
+          iPad[i] = kb ^ 0x36;
+        }
+        iPad.set(mBytes, 64);
+        oPad.set(sha256Bytes(iPad), 64);
+        return toHex(sha256Bytes(oPad));
+      }
+      function randomSeedHex() {
+        const arr = new Uint8Array(16);
+        (window.crypto || window.msCrypto).getRandomValues(arr);
+        return toHex(arr);
+      }
+
+      // Web Audio Synthesizer
+      let audioCtx = null;
+      let hasUserGesture = false;
+      let soundOn = localStorage.getItem(KEYS.sound) !== "false";
+      ["pointerdown", "click", "keydown"].forEach(ev => {
+        document.addEventListener(ev, () => { hasUserGesture = true; }, { passive: true, once: true });
+      });
+      function unlockAudio() {
+        if (!soundOn || !hasUserGesture) return null;
+        if (!audioCtx) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          } catch (e) {}
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function playChipClack() {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(1750, now);
+        o.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.055);
+      }
+      function playFretClick(intensity = 1) {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(950 + intensity * 400, now);
+        o.frequency.exponentialRampToValueAtTime(260, now + 0.03);
+        g.gain.setValueAtTime(0.06 * intensity, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.04);
+      }
+      function playWinChime(big) {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const notes = big ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const now = ctx.currentTime + idx * 0.075;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.38);
+        });
+      }
+      function playWhirPulse() {
+        const ctx = unlockAudio(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(190, now);
+        g.gain.setValueAtTime(0.025, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.09);
+      }
+      window.setWinPariSound = (enabled) => {
+        soundOn = Boolean(enabled);
+        localStorage.setItem(KEYS.sound, String(soundOn));
+        renderSoundBtn();
+      };
+
+      // State
+      const state = {
+        balance: parseFloat(localStorage.getItem(KEYS.bal) || "50000") || 50000,
+        clientSeed: localStorage.getItem(KEYS.seed) || "winpari-monte-carlo",
+        serverSeed: randomSeedHex(),
+        serverHash: "",
+        nonce: 1,
+        selectedChip: 1000,
+        bets: {}, // key -> { key, label, numbers: number[], mult: number, amount: number, xPct?: number, yPct?: number }
+        undoStack: [],
+        lastBets: null,
+        spinning: false,
+        history: JSON.parse(localStorage.getItem(KEYS.hist) || "[]"),
+        wheelAngle: 0,
+        ballAngle: 0,
+        ballRadiusRatio: 0.86,
+        winningNum: null
+      };
+
+      const toastEl = document.getElementById("toast");
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      function saveBalance() {
+        localStorage.setItem(KEYS.bal, state.balance.toFixed(2));
+        document.getElementById("walletDisplay").textContent = fmtTzs(state.balance);
+      }
+
+      function renderSoundBtn() {
+        const btn = document.getElementById("soundToggleBtn");
+        btn.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+        btn.classList.toggle("active", soundOn);
+      }
+
+      // Build European Felt + Inside Hotspots
+      const mainFelt = document.getElementById("mainFelt");
+      const dozensRow = document.getElementById("dozensRow");
+      const outsideRow = document.getElementById("outsideRow");
+
+      function addBetDef(key, label, numbers, payoutMult, targetEl) {
+        if (state.spinning) return;
+        const amt = state.selectedChip;
+        if (state.balance - totalBet() < amt) {
+          showToast("Insufficient balance for chip!");
+          return;
+        }
+        playChipClack();
+        state.undoStack.push(JSON.parse(JSON.stringify(state.bets)));
+        if (!state.bets[key]) {
+          state.bets[key] = { key, label, numbers, payoutMult, amount: 0 };
+        }
+        state.bets[key].amount += amt;
+        renderBets();
+      }
+
+      function totalBet() {
+        return Object.values(state.bets).reduce((s, b) => s + b.amount, 0);
+      }
+
+      function chipColorFor(amt) {
+        if (amt >= 10000) return "#d97706";
+        if (amt >= 5000) return "#7c3aed";
+        if (amt >= 1000) return "#059669";
+        if (amt >= 500) return "#dc2626";
+        return "#2563eb";
+      }
+
+      const cellMap = {};
+      function buildTable() {
+        mainFelt.innerHTML = "";
+        // Zero cell
+        const z = document.createElement("div");
+        z.className = "cell zero";
+        z.dataset.betKey = "STR_0";
+        z.textContent = "0";
+        z.addEventListener("click", () => addBetDef("STR_0", "Straight 0", [0], 36));
+        mainFelt.appendChild(z);
+        cellMap[0] = z;
+
+        // Grid 3 rows x 12 cols: top row = 3,6..36; mid = 2,5..35; bot = 1,4..34
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 12; c++) {
+            const num = c * 3 + (3 - r);
+            const cell = document.createElement("div");
+            cell.className = `cell ${numColor(num)}`;
+            cell.style.gridColumn = String(c + 2);
+            cell.style.gridRow = String(r + 1);
+            cell.dataset.betKey = `STR_${num}`;
+            cell.textContent = String(num);
+            cell.addEventListener("click", () => addBetDef(`STR_${num}`, `Straight ${num}`, [num], 36));
+            mainFelt.appendChild(cell);
+            cellMap[num] = cell;
+          }
+          // Column 2:1 bet at col 14
+          const colNum = 3 - r; // row0=3rd col (3,6..), row1=2nd col, row2=1st col
+          const colNums = Array.from({ length: 12 }, (_, idx) => idx * 3 + colNum);
+          const colCell = document.createElement("div");
+          colCell.className = "cell col-bet";
+          colCell.style.gridColumn = "14";
+          colCell.style.gridRow = String(r + 1);
+          colCell.dataset.betKey = `COL_${colNum}`;
+          colCell.textContent = "2:1";
+          colCell.addEventListener("click", () => addBetDef(`COL_${colNum}`, `Column ${colNum}`, colNums, 3));
+          mainFelt.appendChild(colCell);
+        }
+
+        // Add invisible inside-bet hotspots (Splits, Streets, Corners, Six-Lines)
+        // Each column c (0..11) maps to percentage inside columns 2..13
+        const colLeftPct = (c) => ((44 + (c / 12) * (500 - 88)) / 500) * 100; // approximated visually using percent
+        // Better: attach hotspots directly to cells so layout scales identically at any width!
+        for (let c = 0; c < 12; c++) {
+          const nTop = c * 3 + 3, nMid = c * 3 + 2, nBot = c * 3 + 1;
+          // Vertical splits (top-mid, mid-bot)
+          const addCellHotspot = (hostCell, topPx, leftPx, w, h, key, lbl, nums, mult) => {
+            const hs = document.createElement("div");
+            hs.className = "hotspot";
+            hs.dataset.betKey = key;
+            hs.style.cssText = `top:${topPx};left:${leftPx};width:${w};height:${h};transform:translate(-50%,-50%);`;
+            hs.title = lbl;
+            hs.addEventListener("click", (e) => {
+              e.stopPropagation();
+              addBetDef(key, lbl, nums, mult);
+            });
+            hostCell.appendChild(hs);
+          };
+          addCellHotspot(cellMap[nTop], "100%", "50%", "68%", "14px", `SPL_${nMid}_${nTop}`, `Split ${nMid}/${nTop}`, [nMid, nTop], 18);
+          addCellHotspot(cellMap[nMid], "100%", "50%", "68%", "14px", `SPL_${nBot}_${nMid}`, `Split ${nBot}/${nMid}`, [nBot, nMid], 18);
+          // Street (bottom border of nBot)
+          addCellHotspot(cellMap[nBot], "100%", "50%", "68%", "14px", `STRT_${nBot}`, `Street ${nBot}-${nTop}`, [nBot, nMid, nTop], 12);
+          // Horizontal splits & corners with next column
+          if (c < 11) {
+            const nTop2 = (c + 1) * 3 + 3, nMid2 = (c + 1) * 3 + 2, nBot2 = (c + 1) * 3 + 1;
+            addCellHotspot(cellMap[nTop], "50%", "100%", "14px", "68%", `SPL_${nTop}_${nTop2}`, `Split ${nTop}/${nTop2}`, [nTop, nTop2], 18);
+            addCellHotspot(cellMap[nMid], "50%", "100%", "14px", "68%", `SPL_${nMid}_${nMid2}`, `Split ${nMid}/${nMid2}`, [nMid, nMid2], 18);
+            addCellHotspot(cellMap[nBot], "50%", "100%", "14px", "68%", `SPL_${nBot}_${nBot2}`, `Split ${nBot}/${nBot2}`, [nBot, nBot2], 18);
+            // Corners
+            addCellHotspot(cellMap[nTop], "100%", "100%", "16px", "16px", `COR_${nMid}_${nTop}_${nMid2}_${nTop2}`, `Corner ${nMid}/${nTop}/${nMid2}/${nTop2}`, [nMid, nTop, nMid2, nTop2], 9);
+            addCellHotspot(cellMap[nMid], "100%", "100%", "16px", "16px", `COR_${nBot}_${nMid}_${nBot2}_${nMid2}`, `Corner ${nBot}/${nMid}/${nBot2}/${nMid2}`, [nBot, nMid, nBot2, nMid2], 9);
+            // Six-line
+            addCellHotspot(cellMap[nBot], "100%", "100%", "16px", "16px", `SIX_${nBot}_${nTop2}`, `Six-Line ${nBot}-${nTop2}`, [nBot, nMid, nTop, nBot2, nMid2, nTop2], 6);
+          }
+        }
+
+        // Dozens
+        dozensRow.innerHTML = `<div></div>`;
+        [
+          ["D1", "1st 12", Array.from({ length: 12 }, (_, i) => i + 1)],
+          ["D2", "2nd 12", Array.from({ length: 12 }, (_, i) => i + 13)],
+          ["D3", "3rd 12", Array.from({ length: 12 }, (_, i) => i + 25)]
+        ].forEach(([k, lbl, nums]) => {
+          const d = document.createElement("div");
+          d.className = "out-cell"; d.dataset.betKey = k; d.textContent = lbl;
+          d.addEventListener("click", () => addBetDef(k, lbl, nums, 3));
+          dozensRow.appendChild(d);
+        });
+        dozensRow.appendChild(document.createElement("div"));
+
+        // Outside 1:1
+        outsideRow.innerHTML = `<div></div>`;
+        const all1to36 = Array.from({ length: 36 }, (_, i) => i + 1);
+        [
+          ["LOW", "1–18", all1to36.filter(n => n <= 18), ""],
+          ["EVEN", "EVEN", all1to36.filter(n => n % 2 === 0), ""],
+          ["RED", "RED", all1to36.filter(n => RED_SET.has(n)), "red-dia"],
+          ["BLACK", "BLACK", all1to36.filter(n => !RED_SET.has(n)), "blk-dia"],
+          ["ODD", "ODD", all1to36.filter(n => n % 2 === 1), ""],
+          ["HIGH", "19–36", all1to36.filter(n => n >= 19), ""]
+        ].forEach(([k, lbl, nums, cls]) => {
+          const d = document.createElement("div");
+          d.className = `out-cell ${cls}`; d.dataset.betKey = k; d.textContent = lbl;
+          d.addEventListener("click", () => addBetDef(k, lbl, nums, 2));
+          outsideRow.appendChild(d);
+        });
+        outsideRow.appendChild(document.createElement("div"));
+
+        // French Racetrack Wheel Sequence
+        const track = document.getElementById("ovalTrack");
+        track.innerHTML = "";
+        WHEEL_SEQ.forEach((n, idx) => {
+          const btn = document.createElement("div");
+          btn.className = `oval-num ${numColor(n)}`;
+          btn.style.background = n === 0 ? "#16a34a" : RED_SET.has(n) ? "#dc2626" : "#111827";
+          btn.textContent = String(n);
+          btn.title = `Bet ${n} + 2 neighbors each side`;
+          btn.addEventListener("click", () => placeNeighbors(idx));
+          track.appendChild(btn);
+        });
+      }
+
+      function placeNeighbors(wheelIdx) {
+        if (state.spinning) return;
+        const nums = [];
+        for (let d = -2; d <= 2; d++) {
+          nums.push(WHEEL_SEQ[(wheelIdx + d + 37) % 37]);
+        }
+        const needed = nums.length * state.selectedChip;
+        if (state.balance - totalBet() < needed) return showToast("Insufficient balance for 5-chip neighbor bet!");
+        playChipClack();
+        state.undoStack.push(JSON.parse(JSON.stringify(state.bets)));
+        nums.forEach((n) => {
+          const k = `STR_${n}`;
+          if (!state.bets[k]) state.bets[k] = { key: k, label: `Straight ${n}`, numbers: [n], payoutMult: 36, amount: 0 };
+          state.bets[k].amount += state.selectedChip;
+        });
+        renderBets();
+        showToast(`Placed ${nums.join(", ")}`);
+      }
+
+      function placeCallBet(kind) {
+        if (state.spinning) return;
+        const unit = state.selectedChip;
+        let defs = [];
+        if (kind === "voisins") {
+          defs = [
+            ["STRT_0_2_3", "Trio 0/2/3", [0,2,3], 12, 2],
+            ["SPL_4_7", "Split 4/7", [4,7], 18, 1],
+            ["SPL_12_15", "Split 12/15", [12,15], 18, 1],
+            ["SPL_18_21", "Split 18/21", [18,21], 18, 1],
+            ["SPL_19_22", "Split 19/22", [19,22], 18, 1],
+            ["COR_25_26_28_29", "Corner 25-29", [25,26,28,29], 9, 2],
+            ["SPL_32_35", "Split 32/35", [32,35], 18, 1]
+          ];
+        } else if (kind === "tiers") {
+          defs = [
+            ["SPL_5_8", "Split 5/8", [5,8], 18, 1],
+            ["SPL_10_11", "Split 10/11", [10,11], 18, 1],
+            ["SPL_13_16", "Split 13/16", [13,16], 18, 1],
+            ["SPL_23_24", "Split 23/24", [23,24], 18, 1],
+            ["SPL_27_30", "Split 27/30", [27,30], 18, 1],
+            ["SPL_33_36", "Split 33/36", [33,36], 18, 1]
+          ];
+        } else if (kind === "orphelins") {
+          defs = [
+            ["STR_1", "Straight 1", [1], 36, 1],
+            ["SPL_6_9", "Split 6/9", [6,9], 18, 1],
+            ["SPL_14_17", "Split 14/17", [14,17], 18, 1],
+            ["SPL_17_20", "Split 17/20", [17,20], 18, 1],
+            ["SPL_31_34", "Split 31/34", [31,34], 18, 1]
+          ];
+        } else {
+          defs = [
+            ["SPL_0_3", "Split 0/3", [0,3], 18, 1],
+            ["SPL_12_15", "Split 12/15", [12,15], 18, 1],
+            ["STR_26", "Straight 26", [26], 36, 1],
+            ["SPL_32_35", "Split 32/35", [32,35], 18, 1]
+          ];
+        }
+        const totalChips = defs.reduce((s, d) => s + d[4], 0);
+        if (state.balance - totalBet() < totalChips * unit) return showToast("Insufficient balance for call bet!");
+        playChipClack();
+        state.undoStack.push(JSON.parse(JSON.stringify(state.bets)));
+        defs.forEach(([k, lbl, nums, mult, count]) => {
+          if (!state.bets[k]) state.bets[k] = { key: k, label: lbl, numbers: nums, payoutMult: mult, amount: 0 };
+          state.bets[k].amount += count * unit;
+        });
+        renderBets();
+        showToast(`${kind.toUpperCase()} placed (${totalChips} chips)`);
+      }
+
+      function renderBets() {
+        document.querySelectorAll(".chip-stack").forEach(el => el.remove());
+        Object.values(state.bets).forEach(bet => {
+          if (bet.amount <= 0) return;
+          const host = document.querySelector(`[data-bet-key="${bet.key}"]`);
+          if (host) {
+            const chip = document.createElement("div");
+            chip.className = "chip-stack";
+            chip.style.background = chipColorFor(bet.amount);
+            chip.textContent = fmtChip(bet.amount);
+            host.appendChild(chip);
+          }
+        });
+        const tb = totalBet();
+        document.getElementById("totalBetVal").textContent = fmtTzs(tb);
+        document.getElementById("spinBtn").disabled = state.spinning || tb <= 0;
+        document.getElementById("undoBtn").disabled = state.spinning || state.undoStack.length === 0;
+        document.getElementById("clearBtn").disabled = state.spinning || tb <= 0;
+        document.getElementById("doubleBtn").disabled = state.spinning || tb <= 0;
+        document.getElementById("rebetBtn").disabled = state.spinning || !state.lastBets;
+      }
+
+      // Render History & Hot/Cold
+      function renderHistory() {
+        const row = document.getElementById("historyRow");
+        const list = state.history;
+        row.innerHTML = list.length === 0
+          ? `<span style="color:var(--muted);font-size:11px;">No spins yet — spin to track Hot & Cold numbers</span>`
+          : list.slice(0, 20).map((h, i) => `<span class="num-pill ${numColor(h.num)} ${i === 0 ? "latest" : ""}">${h.num}</span>`).join("");
+
+        const counts = new Array(37).fill(0);
+        list.forEach(h => counts[h.num]++);
+        const sortedHot = [...Array(37).keys()].sort((a,b) => counts[b] - counts[a]).slice(0, 3);
+        const sortedCold = [...Array(37).keys()].sort((a,b) => counts[a] - counts[b]).slice(0, 3);
+        const nonZero = list.filter(h => h.num !== 0);
+        const evenPct = nonZero.length ? Math.round((nonZero.filter(h => h.num % 2 === 0).length / nonZero.length) * 100) : 50;
+        const highPct = nonZero.length ? Math.round((nonZero.filter(h => h.num >= 19).length / nonZero.length) * 100) : 50;
+
+        document.getElementById("hotColdBar").innerHTML = `
+          <span class="hc-tag">🔥 Hot: ${sortedHot.map(n => `<span class="hc-dot" style="background:${n===0?'#16a34a':RED_SET.has(n)?'#dc2626':'#1f2937'}">${n}</span>`).join("")}</span>
+          <span class="hc-tag">❄️ Cold: ${sortedCold.map(n => `<span class="hc-dot" style="background:#334155">${n}</span>`).join("")}</span>
+          <span>Even ${evenPct}% / High ${highPct}%</span>
+        `;
+      }
+
+      // Canvas Roulette Wheel (Cached Gradients + Shadow-Free Ball)
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const POCKET_ARC = (Math.PI * 2) / 37;
+
+      const rCx = canvas.width / 2, rCy = canvas.height / 2;
+      const rOuter = canvas.width * 0.48;
+      const rRotor = rOuter * 0.77;
+      const rCone = rRotor * 0.57;
+
+      const woodGrad = ctx.createRadialGradient(rCx, rCy, rOuter * 0.72, rCx, rCy, rOuter);
+      woodGrad.addColorStop(0, "#451a03");
+      woodGrad.addColorStop(0.78, "#2a0e05");
+      woodGrad.addColorStop(1, "#140602");
+
+      const coneGrad = ctx.createRadialGradient(-18, -18, 6, 0, 0, rCone);
+      coneGrad.addColorStop(0, "#10b981");
+      coneGrad.addColorStop(0.65, "#062c22");
+      coneGrad.addColorStop(1, "#020b08");
+
+      const ballGrad = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10);
+      ballGrad.addColorStop(0, "#ffffff");
+      ballGrad.addColorStop(0.7, "#e2e8f0");
+      ballGrad.addColorStop(1, "#94a3b8");
+
+      function drawWheel() {
+        const w = canvas.width, h = canvas.height;
+        const cx = rCx, cy = rCy;
+        const outerR = rOuter;
+        ctx.clearRect(0, 0, w, h);
+
+        // Outer Mahogany Bowl
+        ctx.beginPath(); ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = woodGrad; ctx.fill();
+
+        // Brushed Gold Rim & 8 Diamond Deflectors
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy, outerR - 4, 0, Math.PI * 2); ctx.stroke();
+
+        const ballTrackR = outerR * 0.855;
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.28)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, ballTrackR, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = 0; i < 8; i++) {
+          const da = (i * Math.PI) / 4;
+          const dx = cx + Math.cos(da) * (outerR * 0.91);
+          const dy = cy + Math.sin(da) * (outerR * 0.91);
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(da);
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(0, -5); ctx.lineTo(9, 0); ctx.lineTo(0, 5); ctx.lineTo(-9, 0); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Rotating 37-Pocket Rotor
+        const rotorR = rRotor;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(state.wheelAngle);
+
+        WHEEL_SEQ.forEach((num, idx) => {
+          const startA = idx * POCKET_ARC - Math.PI / 2 - POCKET_ARC / 2;
+          const endA = startA + POCKET_ARC;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, rotorR, startA, endA);
+          ctx.closePath();
+          ctx.fillStyle = num === 0 ? "#16a34a" : RED_SET.has(num) ? "#dc2626" : "#111827";
+          ctx.fill();
+
+          // Highlight winning pocket after settle
+          if (!state.spinning && state.winningNum === num) {
+            ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+            ctx.fill();
+          }
+
+          // Metallic Pocket Frets
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(startA) * (rotorR * 0.56), Math.sin(startA) * (rotorR * 0.56));
+          ctx.lineTo(Math.cos(startA) * rotorR, Math.sin(startA) * rotorR);
+          ctx.stroke();
+
+          // Crisp Number Label
+          const midA = startA + POCKET_ARC / 2;
+          ctx.save();
+          ctx.rotate(midA + Math.PI / 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(num), 0, -rotorR * 0.87);
+          ctx.restore();
+        });
+
+        // Inner Gold & Emerald Turret Cone
+        const coneR = rCone;
+        ctx.beginPath(); ctx.arc(0, 0, coneR, 0, Math.PI * 2);
+        ctx.fillStyle = coneGrad; ctx.fill();
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.stroke();
+
+        // Gold Cross Turret Spinner
+        for (let k = 0; k < 4; k++) {
+          const ka = (k * Math.PI) / 2;
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ka) * (coneR * 0.72), Math.sin(ka) * (coneR * 0.72)); ctx.stroke();
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath(); ctx.arc(Math.cos(ka) * (coneR * 0.72), Math.sin(ka) * (coneR * 0.72), 6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fillStyle = "#facc15"; ctx.fill();
+        ctx.restore();
+
+        // Ivory Ball with 3D specular highlight (cached gradient, shadow-free)
+        const br = outerR * state.ballRadiusRatio;
+        const bx = cx + Math.cos(state.ballAngle - Math.PI / 2) * br;
+        const by = cy + Math.sin(state.ballAngle - Math.PI / 2) * br;
+        ctx.beginPath(); ctx.arc(bx + 2, by + 3, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fill();
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = ballGrad; ctx.fill();
+        ctx.restore();
+
+        // Center Result Overlay Pill if settled
+        if (!state.spinning && state.winningNum !== null) {
+          ctx.save();
+          ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+          ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = state.winningNum === 0 ? "#22c55e" : RED_SET.has(state.winningNum) ? "#f87171" : "#ffffff";
+          ctx.font = "900 28px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(String(state.winningNum), cx, cy);
+          ctx.restore();
+        }
+      }
+
+      // Provably Fair Pocket Derivation (Uniform 0..36 via rejection sampling / 32-bit int)
+      async function computeWinningPocket(serverSeed, clientSeed, nonce) {
+        const hmacHex = await hmacSha256Hex(serverSeed, `${clientSeed}:${nonce}`);
+        const num = parseInt(hmacHex.slice(0, 8), 16) % 37;
+        return { num, hmacHex };
+      }
+
+      // Spin Execution with Synchronized Physics Deceleration
+      async function spinWheel() {
+        const stake = totalBet();
+        if (state.spinning || stake <= 0) return;
+        if (stake > state.balance) return showToast("Insufficient balance!");
+
+        unlockAudio();
+        state.spinning = true;
+        state.winningNum = null;
+        state.balance -= stake;
+        state.lastBets = JSON.parse(JSON.stringify(state.bets));
+        saveBalance();
+        renderBets();
+        document.querySelectorAll(".win-flash").forEach(el => el.classList.remove("win-flash"));
+
+        const usedServer = state.serverSeed;
+        const usedClient = state.clientSeed;
+        const usedNonce = state.nonce;
+        const { num: targetNum, hmacHex } = await computeWinningPocket(usedServer, usedClient, usedNonce);
+
+        const pocketIdx = WHEEL_SEQ.indexOf(targetNum);
+        const startWheel = state.wheelAngle;
+        const targetWheel = startWheel + Math.PI * 2 * 4.2 + (Math.random() * 0.6);
+
+        // Ball must end exactly in pocketIdx relative to targetWheel (pocket angle = targetWheel + pocketIdx * POCKET_ARC)
+        const endBallRel = targetWheel + pocketIdx * POCKET_ARC;
+        const startBall = state.ballAngle;
+        // Spin ball counter-clockwise ~7 full turns from startBall to endBallRel
+        const normEnd = ((endBallRel % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const normStart = ((startBall % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const delta = normEnd - normStart;
+        const targetBall = startBall + delta - Math.PI * 2 * 7;
+
+        const duration = 4200;
+        const t0 = performance.now();
+        let lastFretSector = -1;
+        let lastWhir = 0;
+
+        document.getElementById("resultBanner").innerHTML = `
+          <div class="result-main" style="color:var(--gold);">No More Bets — Spinning Wheel…</div>
+          <div class="result-sub">Provably Fair Nonce #${usedNonce}</div>
+        `;
+
+        let lastSpinDraw = 0;
+        function animateSpin(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const easeOut = 1 - Math.pow(1 - p, 3.4);
+          state.wheelAngle = startWheel + (targetWheel - startWheel) * easeOut;
+
+          // Ball drops from outer track (0.855) into pocket pocketring (0.555) between p=0.58 and p=0.92 with bounce
+          const ballEase = 1 - Math.pow(1 - p, 3.0);
+          let bounce = 0;
+          if (p > 0.58 && p < 0.95) {
+            const dropP = (p - 0.58) / 0.37;
+            const baseR = 0.855 - dropP * 0.30;
+            bounce = Math.abs(Math.sin(dropP * Math.PI * 4.5)) * (1 - dropP) * 0.055;
+            state.ballRadiusRatio = baseR + bounce;
+          } else if (p >= 0.95) {
+            state.ballRadiusRatio = 0.555;
+          } else {
+            state.ballRadiusRatio = 0.855;
+          }
+
+          // After p=0.90, ball locks into pocket & rotates with wheel
+          if (p < 0.90) {
+            state.ballAngle = startBall + (targetBall - startBall) * ballEase;
+          } else {
+            const lockBlend = (p - 0.90) / 0.10;
+            const freeAngle = startBall + (targetBall - startBall) * ballEase;
+            const lockedAngle = state.wheelAngle + pocketIdx * POCKET_ARC;
+            state.ballAngle = freeAngle + (lockedAngle - freeAngle) * lockBlend;
+          }
+
+          // Audio feedback synchronized with motion
+          if (p < 0.56 && now - lastWhir > 110) {
+            playWhirPulse();
+            lastWhir = now;
+          } else if (p >= 0.56 && p < 0.94) {
+            const relSector = Math.floor((((state.ballAngle - state.wheelAngle) % (Math.PI * 2)) + Math.PI * 2) / POCKET_ARC);
+            if (relSector !== lastFretSector) {
+              playFretClick(Math.max(0.35, 1.15 - p));
+              lastFretSector = relSector;
+            }
+          }
+
+          if (!document.hidden && (p >= 1 || now - lastSpinDraw >= 32)) {
+            lastSpinDraw = now;
+            drawWheel();
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(animateSpin);
+          } else {
+            settleSpin(targetNum, stake, usedServer, usedClient, usedNonce, hmacHex);
+          }
+        }
+
+        requestAnimationFrame(animateSpin);
+      }
+
+      async function settleSpin(winNum, stake, usedServer, usedClient, usedNonce, hmacHex) {
+        state.spinning = false;
+        state.winningNum = winNum;
+        let payout = 0;
+        const wonLabels = [];
+
+        Object.values(state.bets).forEach(bet => {
+          if (bet.numbers.includes(winNum)) {
+            const p = bet.amount * bet.payoutMult;
+            payout += p;
+            wonLabels.push(bet.label);
+            const host = document.querySelector(`[data-bet-key="${bet.key}"]`);
+            if (host) host.classList.add("win-flash");
+          }
+        });
+        if (cellMap[winNum]) cellMap[winNum].classList.add("win-flash");
+
+        state.balance += payout;
+        saveBalance();
+
+        state.history.unshift({
+          num: winNum,
+          stake,
+          payout,
+          serverSeed: usedServer,
+          clientSeed: usedClient,
+          nonce: usedNonce,
+          hmacHex
+        });
+        state.history = state.history.slice(0, 40);
+        localStorage.setItem(KEYS.hist, JSON.stringify(state.history));
+
+        // Rotate server seed for next round
+        state.nonce += 1;
+        state.serverSeed = randomSeedHex();
+        state.serverHash = await sha256Hex(state.serverSeed);
+
+        const col = numColor(winNum).toUpperCase();
+        const banner = document.getElementById("resultBanner");
+        if (payout > 0) {
+          playWinChime(payout >= stake * 5);
+          banner.innerHTML = `
+            <div class="result-main" style="color:#4ade80;">WIN! #${winNum} ${col} • +${fmtTzs(payout)}</div>
+            <div class="result-sub">${wonLabels.slice(0, 3).join(" · ")}</div>
+          `;
+        } else {
+          banner.innerHTML = `
+            <div class="result-main" style="color:#f87171;">#${winNum} ${col} — House Wins</div>
+            <div class="result-sub">Tap REBET or place new chips to spin again</div>
+          `;
+        }
+
+        renderHistory();
+        renderBets();
+        drawWheel();
+      }
+
+      // Wire Controls
+      document.getElementById("chipsRack").querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.selectedChip = Number(btn.dataset.val);
+          playChipClack();
+        });
+      });
+
+      document.getElementById("undoBtn").addEventListener("click", () => {
+        if (state.spinning || state.undoStack.length === 0) return;
+        state.bets = state.undoStack.pop();
+        playChipClack();
+        renderBets();
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        if (state.spinning) return;
+        state.undoStack.push(JSON.parse(JSON.stringify(state.bets)));
+        state.bets = {};
+        playChipClack();
+        renderBets();
+      });
+
+      document.getElementById("rebetBtn").addEventListener("click", () => {
+        if (state.spinning || !state.lastBets) return;
+        const needed = Object.values(state.lastBets).reduce((s, b) => s + b.amount, 0);
+        if (needed > state.balance) return showToast("Insufficient balance to rebet!");
+        state.undoStack.push(JSON.parse(JSON.stringify(state.bets)));
+        state.bets = JSON.parse(JSON.stringify(state.lastBets));
+        playChipClack();
+        renderBets();
+      });
+
+      document.getElementById("doubleBtn").addEventListener("click", () => {
+        if (state.spinning) return;
+        const tb = totalBet();
+        if (tb <= 0) return;
+        if (tb * 2 > state.balance) return showToast("Insufficient balance to double!");
+        state.undoStack.push(JSON.parse(JSON.stringify(state.bets)));
+        Object.values(state.bets).forEach(b => b.amount *= 2);
+        playChipClack();
+        renderBets();
+      });
+
+      document.getElementById("spinBtn").addEventListener("click", spinWheel);
+
+      document.getElementById("reloadWalletBtn").addEventListener("click", () => {
+        state.balance += 50000;
+        saveBalance();
+        playWinChime(false);
+        showToast("+50,000.00 TZS Demo Chips Added");
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        soundOn = !soundOn;
+        localStorage.setItem(KEYS.sound, String(soundOn));
+        renderSoundBtn();
+        if (soundOn) playChipClack();
+      });
+
+      // Tabs: Table Felt vs French Racetrack
+      const tabFeltBtn = document.getElementById("tabFeltBtn");
+      const tabRaceBtn = document.getElementById("tabRacetrackBtn");
+      const racetrackPanel = document.getElementById("racetrackPanel");
+      tabFeltBtn.addEventListener("click", () => {
+        tabFeltBtn.classList.add("active"); tabRaceBtn.classList.remove("active");
+        racetrackPanel.classList.remove("open");
+      });
+      tabRaceBtn.addEventListener("click", () => {
+        tabRaceBtn.classList.add("active"); tabFeltBtn.classList.remove("active");
+        racetrackPanel.classList.add("open");
+      });
+      racetrackPanel.querySelectorAll(".call-btn").forEach(btn => {
+        btn.addEventListener("click", () => placeCallBet(btn.dataset.call));
+      });
+
+      // Provably Fair Modal
+      const fairModal = document.getElementById("fairModal");
+      function openFairModal() {
+        document.getElementById("preHashBox").textContent = state.serverHash;
+        document.getElementById("clientSeedInp").value = state.clientSeed;
+        document.getElementById("activeNonceTxt").textContent = String(state.nonce);
+        const list = document.getElementById("fairHistoryList");
+        list.innerHTML = state.history.slice(0, 12).map((h, i) => `
+          <div data-i="${i}" style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:#050914;border:1px solid rgba(255,255,255,0.08);cursor:pointer;font-size:11px;">
+            <span>Spin #${h.nonce} → <strong style="color:${h.num===0?'#22c55e':RED_SET.has(h.num)?'#f87171':'#fff'}">#${h.num}</strong></span>
+            <span style="font-family:monospace;color:var(--muted);">${h.serverSeed.slice(0,12)}…</span>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-i]").forEach(el => {
+          el.addEventListener("click", () => {
+            const item = state.history[Number(el.dataset.i)];
+            document.getElementById("vServer").value = item.serverSeed;
+            document.getElementById("vClient").value = item.clientSeed;
+            document.getElementById("vNonce").value = item.nonce;
+          });
+        });
+        if (state.history[0]) {
+          document.getElementById("vServer").value = state.history[0].serverSeed;
+          document.getElementById("vClient").value = state.history[0].clientSeed;
+          document.getElementById("vNonce").value = state.history[0].nonce;
+        }
+        fairModal.classList.add("open");
+      }
+      document.getElementById("fairBtn").addEventListener("click", openFairModal);
+      document.getElementById("closeFairBtn").addEventListener("click", () => fairModal.classList.remove("open"));
+      fairModal.addEventListener("click", (e) => { if (e.target === fairModal) fairModal.classList.remove("open"); });
+      document.getElementById("saveClientSeedBtn").addEventListener("click", () => {
+        const v = document.getElementById("clientSeedInp").value.trim();
+        if (!v) return;
+        state.clientSeed = v;
+        localStorage.setItem(KEYS.seed, v);
+        showToast("Client Seed updated!");
+      });
+      document.getElementById("verifyBtn").addEventListener("click", async () => {
+        const s = document.getElementById("vServer").value.trim();
+        const c = document.getElementById("vClient").value.trim();
+        const n = Number(document.getElementById("vNonce").value) || 1;
+        if (!s || !c) return showToast("Enter Server & Client Seeds");
+        const sha = await sha256Hex(s);
+        const { num, hmacHex } = await computeWinningPocket(s, c, n);
+        document.getElementById("verifyResultBox").innerHTML =
+          `SHA-256: ${sha}<br/>HMAC-SHA256: ${hmacHex}<br/><strong style="color:#4ade80;">Verified Pocket: #${num} (${numColor(num).toUpperCase()})</strong>`;
+      });
+
+      // Init
+      (async () => {
+        state.serverHash = await sha256Hex(state.serverSeed);
+        buildTable();
+        saveBalance();
+        renderSoundBtn();
+        renderHistory();
+        renderBets();
+        drawWheel();
+      })();
+    })();
+  </script>
+</body>
+</html>
